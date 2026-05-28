@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Inter, sans-serif;
+    }
+
+    body {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      font-size: 12px;
+      padding: 14px;
+    }
+
+    h2 {
+      font-size: 14px;
+      color: #89b4fa;
+      margin-bottom: 4px;
+      letter-spacing: .04em;
+    }
+
+    p.sub {
+      font-size: 11px;
+      color: #6c7086;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 3px;
+      color: #a6adc8;
+      font-size: 11px;
+    }
+
+    input {
+      width: 100%;
+      padding: 6px 8px;
+      margin-bottom: 10px;
+      background: #313244;
+      border: 1px solid #45475a;
+      border-radius: 4px;
+      color: #cdd6f4;
+      font-size: 12px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #89b4fa;
+    }
+
+    #state-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      background: #313244;
+      color: #a6adc8;
+    }
+
+    #state-badge.waiting  { background: #1e3a5f; color: #89b4fa; }
+    #state-badge.exporting { background: #2a3f1e; color: #a6e3a1; }
+    #state-badge.done     { background: #1a3a2a; color: #a6e3a1; }
+    #state-badge.error    { background: #3f1e1e; color: #f38ba8; }
+
+    .bar-bg {
+      background: #313244;
+      border-radius: 4px;
+      height: 5px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .bar-fg {
+      height: 100%;
+      background: #89b4fa;
+      border-radius: 4px;
+      width: 0%;
+      transition: width .3s;
+    }
+
+    #log {
+      max-height: 300px;
+      overflow-y: auto;
+      background: #181825;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 10px;
+      line-height: 1.7;
+      font-family: monospace;
+    }
+
+    .log-ok   { color: #a6e3a1; }
+    .log-warn { color: #f9e2af; }
+    .log-err  { color: #f38ba8; }
+    .log-info { color: #89b4fa; }
+
+    button {
+      width: 100%;
+      padding: 7px;
+      border: none;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      background: #45475a;
+      color: #cdd6f4;
+    }
+
+    button:hover { background: #585b70; }
+  </style>
+</head>
+
+<body>
+
+  <h2>🎨 Figma Unity Importer</h2>
+  <p class="sub">Keep this panel open — Unity triggers the export automatically.</p>
+
+  <label>Bridge URL</label>
+  <input id="bridgeUrl" type="text" value="http://localhost:7788">
+
+  <div id="state-badge" class="waiting">⏳ Waiting for Unity…</div>
+
+  <div class="bar-bg">
+    <div class="bar-fg" id="bar"></div>
+  </div>
+  <div id="log"></div>
+
+  <script>
+    var bridgeUrlEl = document.getElementById('bridgeUrl');
+    var badge = document.getElementById('state-badge');
+    var barEl = document.getElementById('bar');
+    var logEl = document.getElementById('log');
+
+    // ── Logging ───────────────────────────────────────────────────
+
+    function log(text, cls) {
+      var line = document.createElement('div');
+      line.className = cls || 'log-info';
+      line.textContent = '[' + new Date().toLocaleTimeString() + '] ' + text;
+      logEl.appendChild(line);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function setBadge(text, cls) {
+      badge.textContent = text;
+      badge.className = cls || '';
+    }
+
+    function setBar(done, total) {
+      barEl.style.width = total > 0 ? ((done / total * 100).toFixed(1) + '%') : '0%';
+    }
+
+    // ── Bridge helpers ────────────────────────────────────────────
+
+    function bridgeFetch(path, method, body) {
+      var opts = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      return fetch(bridgeUrlEl.value.trim() + path, opts).then(function (r) {
+        return r.ok ? r.json() : null;
+      });
+    }
+
+    // ── Poll for Unity command ────────────────────────────────────
+
+    var polling = true;
+
+    function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    var _resolveExport = null;
+    var _currentSessionId = 0;
+
+    function pollLoop() {
+      if (!polling) return;
+      bridgeFetch('/poll').then(function (data) {
+        if (data && data.commandToFigma) {
+          log('Received Unity→Figma export command', 'log-ok');
+          parent.postMessage({
+            pluginMessage: { type: 'import-from-unity', data: data.commandToFigma }
+          }, '*');
+          sleep(1500).then(pollLoop);
+        } else if (data && data.command) {
+          _currentSessionId = data.command.sessionId || 0;
+          log('Command received [session ' + _currentSessionId + '] — starting export…', 'log-ok');
+          polling = false;
+          runExport(data.command).then(function () {
+            polling = true;
+            setBadge('⏳ Waiting for Unity…', 'waiting');
+            pollLoop();
+          });
+        } else {
+          sleep(1500).then(pollLoop);
+        }
+      }).catch(function () {
+        sleep(2000).then(pollLoop);
+      });
+    }
+
+    // ── Export ────────────────────────────────────────────────────
+
+    function runExport(command) {
+      setBadge('⚙ Exporting…', 'exporting');
+      setBar(0, 1);
+      parent.postMessage({
+        pluginMessage: {
+          type: 'start',
+          scale: command.scale,
+          outputFolder: command.outputFolder,
+          keywords: command.keywords || [],
+        }
+      }, '*');
+      return new Promise(function (resolve) { _resolveExport = resolve; });
+    }
+
+    // ── Messages from plugin main thread ─────────────────────────
+
+    window.onmessage = function (event) {
+      var msg = event.data.pluginMessage;
+      if (!msg) return;
+
+      if (msg.type === 'export_count') {
+        bridgeFetch('/count', 'POST', { count: msg.count, sessionId: _currentSessionId });
+        return;
+      }
+
+      if (msg.type === 'status') { log(msg.text); return; }
+
+      if (msg.type === 'skip') {
+        log('⚠ skip: ' + msg.name, 'log-warn');
+        setBar(msg.done, msg.total);
+        parent.postMessage({ pluginMessage: { type: 'ack' } }, '*');
+        return;
+      }
+
+      if (msg.type === 'error') {
+        log('✗ ' + msg.name + ': ' + msg.msg, 'log-err');
+        parent.postMessage({ pluginMessage: { type: 'ack' } }, '*');
+        return;
+      }
+
+      if (msg.type === 'upload_image') {
+        var entry = msg.entry;
+        var done  = msg.done;
+        var total = msg.total;
+        setBar(done, total);
+
+        var base64 = arrayBufferToBase64(msg.png);
+        bridgeFetch('/image', 'POST', {
+          entry: entry, png: base64, total: total, sessionId: _currentSessionId,
+        }).then(function (r) {
+          if (r && r.cancelled) {
+            log('⚠ Export cancelled by Unity — stopping.', 'log-warn');
+            setBadge('⏳ Waiting for Unity…', 'waiting');
+            parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
+          } else {
+            if (r && r.ok) log('✓ ' + entry.unityName + '.png → ' + r.filename, 'log-ok');
+            else log('✗ upload failed: ' + entry.figmaName, 'log-err');
+            parent.postMessage({ pluginMessage: { type: 'ack', filename: r ? r.filename : null } }, '*');
+          }
+        }).catch(function (e) {
+          log('✗ ' + e, 'log-err');
+          parent.postMessage({ pluginMessage: { type: 'ack' } }, '*');
+        });
+        return;
+      }
+
+      if (msg.type === 'upload_manifest') {
+        bridgeFetch('/manifest', 'POST', msg.manifest).then(function (r) {
+          if (r) { log('✓ Done! Switching to Unity to continue.', 'log-ok'); setBadge('✅ Done', 'done'); setBar(1, 1); }
+          else   { log('✗ Manifest upload failed', 'log-err'); setBadge('✗ Error', 'error'); }
+          if (_resolveExport) { _resolveExport(); _resolveExport = null; }
+        }).catch(function (e) {
+          log('✗ ' + e, 'log-err');
+          if (_resolveExport) { _resolveExport(); _resolveExport = null; }
+        });
+        return;
+      }
+    };
+
+    // ── Helpers ───────────────────────────────────────────────────
+
+    function arrayBufferToBase64(buffer) {
+      var binary = '';
+      var bytes = new Uint8Array(buffer);
+      for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    // ── Boot ─────────────────────────────────────────────────────
+
+    log('Plugin ready — waiting for Unity command…');
+    pollLoop();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,10 @@
+# Node
+node_modules/
+npm-debug.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Unity auto-generated (when package is embedded in a project)
+*.meta
