@@ -16,7 +16,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
-namespace FigmaUnityImporter
+namespace Figstitch
 {
     public static class LocalManifestReader
     {
@@ -76,7 +76,7 @@ namespace FigmaUnityImporter
             }
 
             Debug.Log(
-                $"[FigmaImporter] Local manifest loaded: {entries.Count} nodes " +
+                $"[Figstitch] Local manifest loaded: {entries.Count} nodes " +
                 $"({manifest.TextureNodes.Count} textures).");
 
             return (manifest, rootBounds);

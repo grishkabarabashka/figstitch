@@ -1,7 +1,7 @@
 {
-  "name": "com.grishkabarabashka.figma-unity-importer",
+  "name": "com.grishkabarabashka.figstitch",
   "version": "1.0.0",
-  "displayName": "Figma Unity Importer",
+  "displayName": "Figstitch",
   "description": "Imports Figma frames into Unity uGUI hierarchy via a local bridge server and Figma plugin. Supports Image, 9-slice, Button, and Text nodes. Includes reverse sync (Unity → Figma).",
   "unity": "6000.0",
   "author": {

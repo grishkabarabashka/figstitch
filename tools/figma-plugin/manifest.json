@@ -1,6 +1,6 @@
 {
-  "name": "Figma Unity Importer",
-  "id": "com.grishkabarabashka.figma-unity-importer",
+  "name": "Figstitch",
+  "id": "com.grishkabarabashka.figstitch",
   "api": "1.0.0",
   "main": "code.js",
   "ui": "ui.html",

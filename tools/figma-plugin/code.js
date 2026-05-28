@@ -12,7 +12,7 @@
 //    FRAME/GROUP/etc    →  Layout (auto, no keyword needed)
 // ============================================================
 
-figma.showUI(__html__, { width: 340, height: 480, title: 'Figma Unity Importer' });
+figma.showUI(__html__, { width: 340, height: 480, title: 'Figstitch' });
 
 figma.ui.postMessage({ type: 'status', text: 'Plugin loaded OK.' });
 

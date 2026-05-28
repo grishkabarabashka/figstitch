@@ -1,6 +1,6 @@
 {
-  "name": "FigmaUnityImporter.Editor",
-  "rootNamespace": "FigmaUnityImporter",
+  "name": "Figstitch.Editor",
+  "rootNamespace": "Figstitch",
   "references": [
     "Unity.TextMeshPro",
     "Unity.ugui"

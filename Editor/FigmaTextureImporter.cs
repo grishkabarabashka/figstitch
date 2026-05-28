@@ -12,7 +12,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-namespace FigmaUnityImporter
+namespace Figstitch
 {
     public static class FigmaTextureImporter
     {
@@ -41,7 +41,7 @@ namespace FigmaUnityImporter
             var importer = AssetImporter.GetAtPath(node.AssetPath) as TextureImporter;
             if (importer == null)
             {
-                Debug.LogWarning($"[FigmaImporter] No TextureImporter at '{node.AssetPath}'.");
+                Debug.LogWarning($"[Figstitch] No TextureImporter at '{node.AssetPath}'.");
                 return;
             }
 
@@ -61,14 +61,14 @@ namespace FigmaUnityImporter
                 {
                     importer.spriteBorder = border;
                     dirty = true;
-                    Debug.Log($"[FigmaImporter] 9-slice border '{node.UnityName}': {border}");
+                    Debug.Log($"[Figstitch] 9-slice border '{node.UnityName}': {border}");
                 }
             }
 
             if (dirty)
             {
                 importer.SaveAndReimport();
-                Debug.Log($"[FigmaImporter] Settings applied → '{node.AssetPath}'");
+                Debug.Log($"[Figstitch] Settings applied → '{node.AssetPath}'");
             }
         }
 

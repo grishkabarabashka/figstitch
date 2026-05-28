@@ -1,16 +1,16 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace FigmaUnityImporter
+namespace Figstitch
 {
     public class FigmaImporterSettings : EditorWindow
     {
         // ── EditorPrefs keys ───────────────────────────────────
 
-        internal const string PrefKeyScale        = "FigmaUnityImporter.Scale";
-        internal const string PrefKeyOutputFolder = "FigmaUnityImporter.OutputFolder";
-        internal const string PrefKeyPrefabsFolder= "FigmaUnityImporter.PrefabsFolder";
-        internal const string PrefKeyBridgeUrl    = "FigmaUnityImporter.BridgeUrl";
+        internal const string PrefKeyScale        = "Figstitch.Scale";
+        internal const string PrefKeyOutputFolder = "Figstitch.OutputFolder";
+        internal const string PrefKeyPrefabsFolder= "Figstitch.PrefabsFolder";
+        internal const string PrefKeyBridgeUrl    = "Figstitch.BridgeUrl";
 
         // ── Default values ─────────────────────────────────────
 
@@ -74,7 +74,7 @@ namespace FigmaUnityImporter
                 fontSize  = 14,
                 alignment = TextAnchor.MiddleCenter,
             };
-            EditorGUILayout.LabelField("⚙  Figma Unity Importer — Settings", headerStyle, GUILayout.Height(26));
+            EditorGUILayout.LabelField("⚙  Figstitch — Settings", headerStyle, GUILayout.Height(26));
             EditorGUILayout.LabelField(
                 "Configure credentials and export options. Token is stored in EditorPrefs (OS-local only).",
                 EditorStyles.wordWrappedMiniLabel);

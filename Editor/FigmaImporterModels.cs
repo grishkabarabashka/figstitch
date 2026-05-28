@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace FigmaUnityImporter
+namespace Figstitch
 {
     public class FigmaApiException : Exception
     {
@@ -74,7 +74,7 @@ namespace FigmaUnityImporter
             if (ById.ContainsKey(info.FigmaId))
             {
                 Debug.LogWarning(
-                    $"[FigmaImporter] Duplicate node id '{info.FigmaId}' ({info.FigmaName}). " +
+                    $"[Figstitch] Duplicate node id '{info.FigmaId}' ({info.FigmaName}). " +
                     "Second occurrence ignored.");
                 return;
             }

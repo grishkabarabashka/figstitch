@@ -21,11 +21,11 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace FigmaUnityImporter
+namespace Figstitch
 {
     public class FigmaImporterWindow : EditorWindow
     {
-        [MenuItem("Tools/Figma Importer/Open Importer", priority = 0)]
+        [MenuItem("Tools/Figstitch/Open Importer", priority = 0)]
         public static void Open()
         {
             var win = GetWindow<FigmaImporterWindow>(
@@ -81,7 +81,7 @@ namespace FigmaUnityImporter
                 fontSize  = 15,
                 alignment = TextAnchor.MiddleCenter,
             };
-            EditorGUILayout.LabelField("🎨  Figma Unity Importer", style, GUILayout.Height(28));
+            EditorGUILayout.LabelField("🧵  Figstitch", style, GUILayout.Height(28));
             EditorGUILayout.LabelField(
                 "Classifies Figma nodes by keyword and builds the uGUI hierarchy.",
                 EditorStyles.centeredGreyMiniLabel);
@@ -93,7 +93,7 @@ namespace FigmaUnityImporter
             string modeDesc = "Figma → Unity: Click 'Import' below. Unity sends a command to the Figma plugin, " +
                   "waits for PNGs, then builds the uGUI hierarchy non-destructively.\n\n" +
                   "Unity → Figma: Start the bridge server below, open the Figma plugin, right-click any UI object " +
-                  "in your scene hierarchy, and select 'Figma Importer / Export to Figma'.";
+                  "in your scene hierarchy, and select 'Figstitch / Export to Figma'.";
 
             EditorGUILayout.BeginHorizontal();
 
@@ -378,7 +378,7 @@ namespace FigmaUnityImporter
         {
             Log($"✗ ERROR: {error}", LogLevel.Error);
             SetProgress(0f, $"Failed: {error}");
-            Debug.LogError($"[FigmaImporter] {error}");
+            Debug.LogError($"[Figstitch] {error}");
         }
 
         private enum LogLevel { Info, Success, Warning, Error }

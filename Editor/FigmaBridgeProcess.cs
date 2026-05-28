@@ -28,7 +28,7 @@ using UnityEngine;
 using UnityEngine.Networking;
 using Debug = UnityEngine.Debug;
 
-namespace FigmaUnityImporter
+namespace Figstitch
 {
     [InitializeOnLoad]
     public static class FigmaBridgeProcess
@@ -82,11 +82,11 @@ namespace FigmaUnityImporter
                 try
                 {
                     _process.Kill();
-                    Debug.Log("[FigmaImporter] Bridge server stopped.");
+                    Debug.Log("[Figstitch] Bridge server stopped.");
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning($"[FigmaImporter] Could not stop bridge: {e.Message}");
+                    Debug.LogWarning($"[Figstitch] Could not stop bridge: {e.Message}");
                 }
             }
 
@@ -115,7 +115,7 @@ namespace FigmaUnityImporter
                     $"Bridge server not found at '{serverPath}'.\n" +
                     "Ensure the package is installed correctly.");
 
-            Debug.Log($"[FigmaImporter] Starting bridge: node \"{serverPath}\"");
+            Debug.Log($"[Figstitch] Starting bridge: node \"{serverPath}\"");
 
             var psi = new ProcessStartInfo
             {

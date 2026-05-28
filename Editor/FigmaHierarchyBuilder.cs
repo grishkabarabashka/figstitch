@@ -23,7 +23,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace FigmaUnityImporter
+namespace Figstitch
 {
     public static class FigmaHierarchyBuilder
     {
@@ -69,7 +69,7 @@ namespace FigmaUnityImporter
 
             Undo.CollapseUndoOperations(undoGroup);
 
-            Debug.Log($"[FigmaImporter] Hierarchy built/updated: {manifest.ById.Count} nodes under '{canvas.name}'.");
+            Debug.Log($"[Figstitch] Hierarchy built/updated: {manifest.ById.Count} nodes under '{canvas.name}'.");
         }
 
         // ── Node Builder (Create) ───────────────────────────────
@@ -204,7 +204,7 @@ namespace FigmaUnityImporter
                 if (sprite != null)
                     img.sprite = sprite;
                 else
-                    Debug.LogWarning($"[FigmaImporter] Sprite not found at '{node.AssetPath}' for node '{node.FigmaName}'.");
+                    Debug.LogWarning($"[Figstitch] Sprite not found at '{node.AssetPath}' for node '{node.FigmaName}'.");
             }
 
             img.type = sliced ? Image.Type.Sliced : Image.Type.Simple;

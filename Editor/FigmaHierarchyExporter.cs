@@ -16,7 +16,7 @@ using UnityEngine.Networking;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 
-namespace FigmaUnityImporter
+namespace Figstitch
 {
     public class FigmaExportNode
     {
@@ -38,7 +38,7 @@ namespace FigmaUnityImporter
 
     public static class FigmaHierarchyExporter
     {
-        [MenuItem("GameObject/Figma Importer/Export to Figma", false, 10)]
+        [MenuItem("GameObject/Figstitch/Export to Figma", false, 10)]
         private static void ExportSelectedToFigma(MenuCommand menuCommand)
         {
             var go = menuCommand.context as GameObject;

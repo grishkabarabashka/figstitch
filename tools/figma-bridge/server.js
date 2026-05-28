@@ -219,7 +219,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`\n  🎨 Figma Unity Bridge — listening on http://localhost:${PORT}`);
+  console.log(`\n  🧵 Figstitch Bridge — listening on http://localhost:${PORT}`);
   console.log(`  Project root : ${PROJECT_DIR}`);
   console.log(`  Status       : idle — waiting for Unity command\n`);
 });
